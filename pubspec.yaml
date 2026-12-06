@@ -22,15 +22,33 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-  msix: ^3.18.0
+  msix: ^3.16.0
+  flutter_launcher_icons: ^0.13.1
+
 flutter:
   uses-material-design: true
+  assets:
+    - assets/
+    - assets/windows/
 
 msix_config:
-  display_name: "Ledgerly invoice pro app"
-  publisher_display_name: "alnessa service pty"
-  identity_name: "alnessaservicepty.Ledgerlyinvoiceproapp"
-  publisher: "CN=3D3D5004-D45D-4EAC-8A29-35AD546780DE"
+  display_name: Ledgerly
+  publisher_display_name: Ledgerly Inc
+  identity_name: Ledgerly.InvoicesPro
   msix_version: 1.0.0.0
+  logo_path: assets/windows/StoreLogo.png
+  square44x44Logo: assets/windows/Square44x44Logo.png
+  square71x71Logo: assets/windows/Square71x71Logo.png
+  square150x150Logo: assets/windows/Square150x150Logo.png
   capabilities: internetClient
-  store: true
+
+flutter_launcher_icons:
+  image_path: "assets/icon/ledgerly_icon.png"
+  android: false
+  ios: false
+  windows:
+    generate: true
+    image_path: "assets/icon/ledgerly_icon.png"
+  web:
+    generate: true
+    image_path: "assets/icon/ledgerly_icon.png"
