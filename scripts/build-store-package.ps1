@@ -41,6 +41,12 @@ try {
         flutter pub get
     }
 
+    # 3.5. Generate brand assets and valid Windows ICO before building
+    Run-Step "Generating brand assets and app icons" {
+        dart run scripts/generate_store_branding.dart
+        dart run flutter_launcher_icons
+    }
+
     # 4. Analyze source code
     Run-Step "Analyzing Flutter code" {
         flutter analyze
@@ -49,11 +55,6 @@ try {
     # 5. Run automated tests
     Run-Step "Running Flutter tests" {
         flutter test
-    }
-
-    # 5.5. Generate valid app icons and ICO for Windows RC compiler
-    Run-Step "Generating Windows and Web app icons" {
-        dart run flutter_launcher_icons
     }
 
     # 6. Build Windows x64 release
