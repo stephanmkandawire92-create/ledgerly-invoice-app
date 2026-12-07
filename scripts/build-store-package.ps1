@@ -51,6 +51,11 @@ try {
         flutter test
     }
 
+    # 5.5. Generate valid app icons and ICO for Windows RC compiler
+    Run-Step "Generating Windows and Web app icons" {
+        dart run flutter_launcher_icons
+    }
+
     # 6. Build Windows x64 release
     Run-Step "Building Windows x64 release" {
         flutter build windows --release
