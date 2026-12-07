@@ -3,38 +3,40 @@ import 'dart:io';
 import 'package:image/image.dart' as img;
 
 void main() {
-  print('Processing official Ledgerly logo: assets/Ledgerly_Invoice_Pro_App_png.png');
-  final file = File('assets/Ledgerly_Invoice_Pro_App_png.png');
-  if (!file.existsSync()) {
-    print('Error: Ledgerly_Invoice_Pro_App_png.png not found in assets/');
+  final sourceFile = File('assets/ledgerly_logo.png').existsSync()
+      ? File('assets/ledgerly_logo.png')
+      : File('assets/icon/ledgerly_icon.png');
+
+  if (!sourceFile.existsSync()) {
+    print('Error: Source logo not found in assets/');
     return;
   }
 
-  final bytes = file.readAsBytesSync();
+  print('Processing official logo from ${sourceFile.path}');
+  final bytes = sourceFile.readAsBytesSync();
   final original = img.decodeImage(bytes);
   if (original == null) {
-    print('Error: Could not decode Ledgerly_Invoice_Pro_App_png.png');
+    print('Error: Could not decode logo image');
     return;
   }
 
   Directory('assets/windows').createSync(recursive: true);
   Directory('windows/runner/resources').createSync(recursive: true);
 
-  void saveResized(int width, int height, String path) {
-    final resized = img.copyResize(original, width: width, height: height);
+  void saveTile(int size, String path) {
+    final resized = img.copyResize(original, width: size, height: size);
     File(path).writeAsBytesSync(img.encodePng(resized));
-    print('Saved: $path (${width}x$height)');
+    print('Saved tile: $path (${size}x$size)');
   }
 
-  saveResized(512, 512, 'assets/ledgerly_logo.png');
-  saveResized(150, 150, 'assets/windows/StoreLogo.png');
-  saveResized(150, 150, 'assets/windows/Square150x150Logo.png');
-  saveResized(71, 71, 'assets/windows/Square71x71Logo.png');
-  saveResized(44, 44, 'assets/windows/Square44x44Logo.png');
+  saveTile(150, 'assets/windows/StoreLogo.png');
+  saveTile(150, 'assets/windows/Square150x150Logo.png');
+  saveTile(71, 'assets/windows/Square71x71Logo.png');
+  saveTile(44, 'assets/windows/Square44x44Logo.png');
 
   final icoImage = img.copyResize(original, width: 256, height: 256);
   File('windows/runner/resources/app_icon.ico').writeAsBytesSync(img.encodePng(icoImage));
   print('Saved: windows/runner/resources/app_icon.ico');
 
-  print('Official logo applied to all brand and MSIX assets successfully!');
+  print('All Windows folder assets updated successfully to match the official logo!');
 }
