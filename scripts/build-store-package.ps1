@@ -41,9 +41,9 @@ try {
         flutter pub get
     }
 
-    # 3.5. Generate brand assets and valid Windows ICO before building
-    Run-Step "Generating brand assets and app icons" {
-        dart run scripts/generate_store_branding.dart
+    # 3.5. Process official user logo into Windows tiles and app icon
+    Run-Step "Processing official logo into Windows assets" {
+        dart run scripts/use_official_logo.dart
         dart run flutter_launcher_icons
     }
 
@@ -77,7 +77,7 @@ try {
         Where-Object { $_.FullName -notlike "$PackageFolder\*" }
     )
 
-    if ($MsixFiles.Count -eq 0) {
+    if ($MsixFiles.Count == 0) {
         throw "No MSIX package was generated."
     }
 
