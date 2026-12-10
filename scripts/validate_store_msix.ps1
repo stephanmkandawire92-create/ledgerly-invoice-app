@@ -29,14 +29,14 @@ $Msix = $MsixFiles[0]
 Write-Host "Found MSIX package: $($Msix.FullName)" -ForegroundColor White
 Write-Host "File size: $([math]::Round($Msix.Length / 1MB, 2)) MB" -ForegroundColor White
 
-# Extract MSIX using .NET ZipFile (bypasses Expand-Archive .zip extension restriction)
+# Extract MSIX using .NET ZipFile (2-argument overload for Windows PowerShell compatibility)
 if (Test-Path $ExtractedPath) {
     Remove-Item $ExtractedPath -Recurse -Force
 }
 New-Item -ItemType Directory -Path $ExtractedPath -Force | Out-Null
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::ExtractToDirectory($Msix.FullName, $ExtractedPath, $true)
+[System.IO.Compression.ZipFile]::ExtractToDirectory($Msix.FullName, $ExtractedPath)
 
 $ManifestPath = Join-Path $ExtractedPath "AppxManifest.xml"
 if (!(Test-Path $ManifestPath)) {
@@ -46,7 +46,7 @@ if (!(Test-Path $ManifestPath)) {
 
 [xml]$Manifest = Get-Content $ManifestPath
 
-# Extract values from manifest namespaces
+# Extract values from manifest
 $PackageNode = $Manifest.Package
 $IdentityNode = $PackageNode.Identity
 $PropertiesNode = $PackageNode.Properties
