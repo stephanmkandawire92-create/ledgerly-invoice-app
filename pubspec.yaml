@@ -32,7 +32,7 @@ flutter:
     - assets/windows/
 
 msix_config:
-  display_name: Ledgerly
+  display_name: Ledgerly invoice pro app
   publisher_display_name: alnessa service pty
   identity_name: alnessaservicepty.Ledgerlyinvoiceproapp
   msix_version: 1.0.0.0
