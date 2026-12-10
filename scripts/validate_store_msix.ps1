@@ -29,13 +29,14 @@ $Msix = $MsixFiles[0]
 Write-Host "Found MSIX package: $($Msix.FullName)" -ForegroundColor White
 Write-Host "File size: $([math]::Round($Msix.Length / 1MB, 2)) MB" -ForegroundColor White
 
-# Extract MSIX (which is a ZIP archive)
+# Extract MSIX using .NET ZipFile (bypasses Expand-Archive .zip extension restriction)
 if (Test-Path $ExtractedPath) {
     Remove-Item $ExtractedPath -Recurse -Force
 }
 New-Item -ItemType Directory -Path $ExtractedPath -Force | Out-Null
 
-Expand-Archive -Path $Msix.FullName -DestinationPath $ExtractedPath -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory($Msix.FullName, $ExtractedPath, $true)
 
 $ManifestPath = Join-Path $ExtractedPath "AppxManifest.xml"
 if (!(Test-Path $ManifestPath)) {
@@ -46,10 +47,6 @@ if (!(Test-Path $ManifestPath)) {
 [xml]$Manifest = Get-Content $ManifestPath
 
 # Extract values from manifest namespaces
-$NamespaceManager = New-Object System.Xml.XmlNamespaceManager($Manifest.NameTable)
-$NamespaceManager.AddNamespace("m", "http://schemas.microsoft.com/appx/manifest/foundation/windows10")
-$NamespaceManager.AddNamespace("uap", "http://schemas.microsoft.com/appx/manifest/uap/windows10")
-
 $PackageNode = $Manifest.Package
 $IdentityNode = $PackageNode.Identity
 $PropertiesNode = $PackageNode.Properties
@@ -90,7 +87,6 @@ if ($ActualArch -ne $ExpectedArchitecture) {
     Write-Host "PASS: Architecture matches expected configuration." -ForegroundColor Green
 }
 
-# Note on DisplayName: Microsoft Store requires the display name to match the reserved name in Partner Center.
 Write-Host "`n[NOTE] Please verify that DisplayName ('$ActualDisplayName') matches the exact reserved app name in Microsoft Partner Center for Product ID 9P5XLDB79CN5." -ForegroundColor Yellow
 
 if ($Failed) {
